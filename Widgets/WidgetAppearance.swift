@@ -1,13 +1,15 @@
 import SwiftUI
 
 enum WidgetService {
-    case codex, claude, claudeSmall, deepSeek, workBuddy, mac
+    case codex, claude, claudeSmall, deepSeek, workBuddy, gemini, grok, mac
     var title: String {
         switch self {
         case .codex: "Codex"
         case .claude, .claudeSmall: "Claude"
         case .deepSeek: "DeepSeek"
         case .workBuddy: "WorkBuddy"
+        case .gemini: "Gemini"
+        case .grok: "Grok Bot"
         case .mac: "Mac 状态"
         }
     }
@@ -17,6 +19,8 @@ enum WidgetService {
         case .claude, .claudeSmall: "sparkle"
         case .deepSeek: "waveform.path"
         case .workBuddy: "square.stack.3d.up.fill"
+        case .gemini: "sparkle"
+        case .grok: "bolt.fill"
         case .mac: "chart.bar.fill"
         }
     }
@@ -26,6 +30,8 @@ enum WidgetService {
         case .claude, .claudeSmall: Color(red: 0.92, green: 0.43, blue: 0.28)
         case .deepSeek: Color(red: 0.34, green: 0.52, blue: 0.97)
         case .workBuddy: Color(red: 0.22, green: 0.75, blue: 0.64)
+        case .gemini: Color(red: 54.0 / 255, green: 136.0 / 255, blue: 254.0 / 255)
+        case .grok: Color.white.opacity(0.88)
         case .mac: Color(red: 0.27, green: 0.77, blue: 0.66)
         }
     }
@@ -41,8 +47,12 @@ enum WidgetInk {
 struct WidgetSurface: View {
     let service: WidgetService
     var body: some View {
-        LinearGradient(colors: [Color(red: 0.16, green: 0.16, blue: 0.18), Color(red: 0.085, green: 0.09, blue: 0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            .overlay { LinearGradient(colors: [service.accent.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing) }
+        if case .grok = service {
+            Color(red: 0.102, green: 0.110, blue: 0.122)
+        } else {
+            LinearGradient(colors: [Color(red: 0.16, green: 0.16, blue: 0.18), Color(red: 0.085, green: 0.09, blue: 0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .overlay { LinearGradient(colors: [service.accent.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing) }
+        }
     }
 }
 

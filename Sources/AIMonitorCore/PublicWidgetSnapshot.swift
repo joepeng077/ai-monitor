@@ -12,6 +12,13 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
     public let dailyUsage: [WidgetUsageDay]
     public let deepSeek: DeepSeekDisplayData?
     public let credits: CreditDisplayData?
+    public let geminiFiveHour: WidgetQuota
+    public let geminiWeekly: WidgetQuota
+    public let geminiAccountPlan: String?
+    public let geminiUsageDays: [WidgetUsageDay]
+    public let grokWeekly: WidgetQuota
+    /// Either "shared" or "standalone" when the quota scope is known.
+    public let grokQuotaScope: String?
 
     public static let empty = PublicWidgetSnapshot()
 
@@ -24,7 +31,13 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
         availableResetCount: Int? = nil,
         dailyUsage: [WidgetUsageDay] = [],
         deepSeek: DeepSeekDisplayData? = nil,
-        credits: CreditDisplayData? = nil
+        credits: CreditDisplayData? = nil,
+        geminiFiveHour: WidgetQuota = WidgetQuota(),
+        geminiWeekly: WidgetQuota = WidgetQuota(),
+        geminiAccountPlan: String? = nil,
+        geminiUsageDays: [WidgetUsageDay] = [],
+        grokWeekly: WidgetQuota = WidgetQuota(),
+        grokQuotaScope: String? = nil
     ) {
         self.accountPlan = WidgetDisplayValidation.text(accountPlan, maximumLength: 40)
         self.refreshedAt = refreshedAt
@@ -35,6 +48,17 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
         self.dailyUsage = dailyUsage
         self.deepSeek = deepSeek
         self.credits = credits
+        self.geminiFiveHour = geminiFiveHour
+        self.geminiWeekly = geminiWeekly
+        self.geminiAccountPlan = WidgetDisplayValidation.text(geminiAccountPlan, maximumLength: 40)
+        self.geminiUsageDays = geminiUsageDays
+        self.grokWeekly = grokWeekly
+        switch grokQuotaScope {
+        case "shared", "standalone":
+            self.grokQuotaScope = grokQuotaScope
+        default:
+            self.grokQuotaScope = nil
+        }
     }
 
     public func daySeries(days: Int, now: Date, calendar: Calendar) -> [WidgetUsageDay] {

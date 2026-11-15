@@ -13,6 +13,12 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         XCTAssertTrue(snapshot.dailyUsage.isEmpty)
         XCTAssertNil(snapshot.deepSeek)
         XCTAssertNil(snapshot.credits)
+        XCTAssertEqual(snapshot.geminiFiveHour, WidgetQuota())
+        XCTAssertEqual(snapshot.geminiWeekly, WidgetQuota())
+        XCTAssertNil(snapshot.geminiAccountPlan)
+        XCTAssertTrue(snapshot.geminiUsageDays.isEmpty)
+        XCTAssertEqual(snapshot.grokWeekly, WidgetQuota())
+        XCTAssertNil(snapshot.grokQuotaScope)
         XCTAssertFalse(LocalOnlyPolicy.permitsAccountAutomation)
     }
 
@@ -54,6 +60,34 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         XCTAssertNil(PublicWidgetSnapshot(accountPlan: " \n ").accountPlan)
         XCTAssertNil(PublicWidgetSnapshot(accountPlan: "Pro\u{0000}10x").accountPlan)
         XCTAssertNil(PublicWidgetSnapshot(accountPlan: String(repeating: "x", count: 41)).accountPlan)
+    }
+
+    func testGeminiAndGrokRetainSeparateDisplayValues() {
+        let reset = Date(timeIntervalSince1970: 1_800_000_000)
+        let usage = WidgetUsageDay(date: reset, value: 0)
+        let snapshot = PublicWidgetSnapshot(
+            weekly: WidgetQuota(remainingPercent: 55),
+            geminiFiveHour: WidgetQuota(remainingPercent: 82),
+            geminiWeekly: WidgetQuota(remainingPercent: 0, resetsAt: reset),
+            geminiAccountPlan: "  Ultra ",
+            geminiUsageDays: [usage],
+            grokWeekly: WidgetQuota(remainingPercent: 41),
+            grokQuotaScope: "shared"
+        )
+
+        XCTAssertEqual(snapshot.weekly.remainingPercent, 55)
+        XCTAssertEqual(snapshot.geminiFiveHour.remainingPercent, 82)
+        XCTAssertNil(snapshot.geminiFiveHour.resetsAt)
+        XCTAssertEqual(snapshot.geminiWeekly.remainingPercent, 0)
+        XCTAssertEqual(snapshot.geminiWeekly.resetsAt, reset)
+        XCTAssertNil(snapshot.accountPlan)
+        XCTAssertEqual(snapshot.geminiAccountPlan, "Ultra")
+        XCTAssertTrue(snapshot.dailyUsage.isEmpty)
+        XCTAssertEqual(snapshot.geminiUsageDays, [usage])
+        XCTAssertEqual(snapshot.grokWeekly.remainingPercent, 41)
+        XCTAssertEqual(snapshot.grokQuotaScope, "shared")
+        XCTAssertEqual(PublicWidgetSnapshot(grokQuotaScope: "standalone").grokQuotaScope, "standalone")
+        XCTAssertNil(PublicWidgetSnapshot(grokQuotaScope: "unknown").grokQuotaScope)
     }
 
     func testCompleteDaysExcludeTodayAndKeepMissingDaysAcrossYearBoundary() throws {

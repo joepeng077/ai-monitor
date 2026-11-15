@@ -5,8 +5,13 @@ struct UsageChart: View {
     let accent: Color
     var isMoney = false
     var compact = false
+    var usesSolidFill = false
     private var maximum: Double { max(points.compactMap(\.value).max() ?? 0, 1) }
     private var allMissing: Bool { points.allSatisfy { $0.value == nil } }
+    private var barFill: AnyShapeStyle {
+        if usesSolidFill { return AnyShapeStyle(accent) }
+        return AnyShapeStyle(LinearGradient(colors: [accent, accent.opacity(0.38)], startPoint: .top, endPoint: .bottom))
+    }
     var body: some View {
         VStack(spacing: 5) {
             GeometryReader { geometry in
@@ -26,7 +31,7 @@ struct UsageChart: View {
                                 }
                                 if let value = point.value {
                                     RoundedRectangle(cornerRadius: compact ? 2 : 4)
-                                        .fill(LinearGradient(colors: [accent, accent.opacity(0.38)], startPoint: .top, endPoint: .bottom))
+                                        .fill(barFill)
                                         .frame(width: compact ? 13 : 17, height: value == 0 ? 1 : max(2, (geometry.size.height - 20) * value / maximum))
                                 } else {
                                     Text("—").font(.system(size: 9)).foregroundStyle(WidgetInk.muted).frame(height: 9)

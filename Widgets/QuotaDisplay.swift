@@ -4,6 +4,8 @@ struct QuotaSegments: View {
     let percent: Double?
     let accent: Color
     var count = 20
+    var usesSolidFill = false
+    private var fill: AnyShapeStyle { usesSolidFill ? AnyShapeStyle(accent) : AnyShapeStyle(accent.gradient) }
     private var validPercent: Double? {
         guard let percent, percent.isFinite, (0...100).contains(percent) else { return nil }
         return percent
@@ -15,7 +17,7 @@ struct QuotaSegments: View {
                     RoundedRectangle(cornerRadius: 2).fill(accent.opacity(validPercent == nil ? 0.055 : 0.13))
                         .overlay(alignment: .leading) {
                             if let validPercent {
-                                RoundedRectangle(cornerRadius: 2).fill(accent.gradient)
+                                RoundedRectangle(cornerRadius: 2).fill(fill)
                                     .frame(width: geometry.size.width * min(1, max(0, validPercent / 100 * Double(count) - Double(index))))
                             }
                         }

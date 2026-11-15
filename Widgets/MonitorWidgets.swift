@@ -38,6 +38,51 @@ struct CodexFiveDayWidget: Widget {
     }
 }
 
+struct CodexSquareWidget: Widget {
+    let kind = "io.github.joepeng077.aimonitor.codex.square"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            CodexSquareCard(snapshot: .empty, now: entry.date)
+                .containerBackground(for: .widget) { WidgetSurface(service: .codex) }
+        }
+        .configurationDisplayName("Codex 剩余额度")
+        .description("在小方格显示 5 小时或每周剩余额度及重置时间。账户读取未启用。")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
+struct GeminiOverviewWidget: Widget {
+    let kind = "io.github.joepeng077.aimonitor.gemini"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            GeminiCard(snapshot: .empty, now: entry.date)
+                .containerBackground(for: .widget) { WidgetSurface(service: .gemini) }
+        }
+        .configurationDisplayName("Gemini 额度总览")
+        .description("5 小时及每周额度与近 5 天 Token 用量。账户读取未启用。")
+        .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
+    }
+}
+
+struct GrokWeeklyWidget: Widget {
+    let kind = "io.github.joepeng077.aimonitor.grok.weekly"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            GrokCard(snapshot: .empty, now: entry.date)
+                .containerBackground(for: .widget) { WidgetSurface(service: .grok) }
+        }
+        .configurationDisplayName("Grok Bot 周额度")
+        .description("剩余周额度和重置时间。账户读取未启用。")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
 struct ClaudeStatusWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.claude"
     var body: some WidgetConfiguration {
@@ -127,5 +172,8 @@ struct MonitorWidgets: WidgetBundle {
         ClaudeOverviewWidget()
         CodexSummaryWidget()
         CodexFiveDayWidget()
+        CodexSquareWidget()
+        GeminiOverviewWidget()
+        GrokWeeklyWidget()
     }
 }

@@ -24,9 +24,11 @@
 		76363A2B3514D21BF16268B5 /* WidgetQuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D6F1DD307747BDC6C0F710 /* WidgetQuota.swift */; };
 		7CB3F57040AD491D679ECC5C /* MonitorMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D46334DAC4791415DDAB29 /* MonitorMenu.swift */; };
 		7D952E0931C8053B622005E6 /* PublicWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6339A09FD91397A2ACF3261F /* PublicWidgetSnapshot.swift */; };
+		7E1DC0FF55B9F59A426146D5 /* GeminiCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95BE60E3B0D28A30AA1DBF8 /* GeminiCard.swift */; };
 		8D100E261CC08D0E8346D767 /* UsageChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9204A8D0E4A21AE3FDAC9FC0 /* UsageChart.swift */; };
 		8F8F9D268BD7CBA70AB29010 /* WidgetDisplayValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2AE5EE858E907FD0922226 /* WidgetDisplayValidation.swift */; };
 		9055EC1210FAAF5473B63909 /* WidgetQuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D6F1DD307747BDC6C0F710 /* WidgetQuota.swift */; };
+		97B5E87A8FD625DF2473B8B8 /* GrokCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D27EC24D378F744506597E5 /* GrokCard.swift */; };
 		9DB405622CB8F26D666EA8EF /* CreditDisplayData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2054E1C28CEDD1802D26782 /* CreditDisplayData.swift */; };
 		9E98B6157FCBBA2F89200CFC /* DeepSeekDisplayData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1348D0A6F2DD5268093D45F /* DeepSeekDisplayData.swift */; };
 		9FAE6B80A0824DA69DF10CA3 /* MonitorMenuFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612F982FB868FF21FA697815 /* MonitorMenuFooter.swift */; };
@@ -79,6 +81,7 @@
 		4A2AE5EE858E907FD0922226 /* WidgetDisplayValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDisplayValidation.swift; sourceTree = "<group>"; };
 		4C691957DA1CA8941FBBEFCF /* ClaudeCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeCards.swift; sourceTree = "<group>"; };
 		52326341EEEB22546CB85313 /* WidgetAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetAppearance.swift; sourceTree = "<group>"; };
+		5D27EC24D378F744506597E5 /* GrokCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrokCard.swift; sourceTree = "<group>"; };
 		5D8C4B040D06630F1E4A92F8 /* DeepSeekCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekCard.swift; sourceTree = "<group>"; };
 		612F982FB868FF21FA697815 /* MonitorMenuFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorMenuFooter.swift; sourceTree = "<group>"; };
 		6339A09FD91397A2ACF3261F /* PublicWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicWidgetSnapshot.swift; sourceTree = "<group>"; };
@@ -98,6 +101,7 @@
 		F2054E1C28CEDD1802D26782 /* CreditDisplayData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditDisplayData.swift; sourceTree = "<group>"; };
 		F2D5542FACD383421039C33C /* MonitorWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorWidgets.swift; sourceTree = "<group>"; };
 		F594ACA67B89A4F30389E97B /* AIMonitorWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AIMonitorWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F95BE60E3B0D28A30AA1DBF8 /* GeminiCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiCard.swift; sourceTree = "<group>"; };
 		F9EAC9E4CE2D19064CB82FB2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -132,6 +136,8 @@
 				4C691957DA1CA8941FBBEFCF /* ClaudeCards.swift */,
 				DBE1A8740E91AB85B720A937 /* CodexCards.swift */,
 				5D8C4B040D06630F1E4A92F8 /* DeepSeekCard.swift */,
+				F95BE60E3B0D28A30AA1DBF8 /* GeminiCard.swift */,
+				5D27EC24D378F744506597E5 /* GrokCard.swift */,
 				481E64F667983AA24ABB8CB2 /* Info.plist */,
 				3F738F5C019484E573F2D6FB /* MacVitalsCard.swift */,
 				F2D5542FACD383421039C33C /* MonitorWidgets.swift */,
@@ -257,6 +263,8 @@
 				CF76038F1E57F11E6156CFCD /* CreditDisplayData.swift in Sources */,
 				700D7140C40656EE936704BE /* DeepSeekCard.swift in Sources */,
 				0D15507D0E632A5775AF56DA /* DeepSeekDisplayData.swift in Sources */,
+				7E1DC0FF55B9F59A426146D5 /* GeminiCard.swift in Sources */,
+				97B5E87A8FD625DF2473B8B8 /* GrokCard.swift in Sources */,
 				EA990357C246DC6219958EB5 /* LocalOnlyPolicy.swift in Sources */,
 				350A1DC10622A45861B54C41 /* MacVitalsCard.swift in Sources */,
 				E2C51AEC1E3BF173BF6F25A4 /* MachineVitals.swift in Sources */,
