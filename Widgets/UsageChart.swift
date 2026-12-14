@@ -6,7 +6,8 @@ struct UsageChart: View {
     var isMoney = false
     var compact = false
     var usesSolidFill = false
-    private var maximum: Double { max(points.compactMap(\.value).max() ?? 0, 1) }
+    var isPercent = false
+    private var maximum: Double { isPercent ? 100 : max(points.compactMap(\.value).max() ?? 0, 1) }
     private var allMissing: Bool { points.allSatisfy { $0.value == nil } }
     private var barFill: AnyShapeStyle {
         if usesSolidFill { return AnyShapeStyle(accent) }
@@ -58,6 +59,7 @@ struct UsageChart: View {
     }
     private func label(_ value: Double?) -> String {
         guard let value else { return "—" }
+        if isPercent { return WidgetText.percent(value) }
         return isMoney ? (value > 0 && value < 0.01 ? "<0.01" : value.formatted(.number.precision(.fractionLength(2)))) : WidgetText.compact(value)
     }
 }

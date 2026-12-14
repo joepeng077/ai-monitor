@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WidgetService {
-    case codex, claude, claudeSmall, deepSeek, workBuddy, gemini, grok, mac
+    case codex, claude, claudeSmall, deepSeek, workBuddy, gemini, grok, doubao, mac
     var title: String {
         switch self {
         case .codex: "Codex"
@@ -10,6 +10,7 @@ enum WidgetService {
         case .workBuddy: "WorkBuddy"
         case .gemini: "Gemini"
         case .grok: "Grok Bot"
+        case .doubao: "豆包工作"
         case .mac: "Mac 状态"
         }
     }
@@ -21,6 +22,7 @@ enum WidgetService {
         case .workBuddy: "square.stack.3d.up.fill"
         case .gemini: "sparkle"
         case .grok: "bolt.fill"
+        case .doubao: "bubble.left.and.bubble.right.fill"
         case .mac: "chart.bar.fill"
         }
     }
@@ -32,6 +34,7 @@ enum WidgetService {
         case .workBuddy: Color(red: 0.22, green: 0.75, blue: 0.64)
         case .gemini: Color(red: 54.0 / 255, green: 136.0 / 255, blue: 254.0 / 255)
         case .grok: Color.white.opacity(0.88)
+        case .doubao: Color(red: 123.0 / 255, green: 186.0 / 255, blue: 255.0 / 255)
         case .mac: Color(red: 0.27, green: 0.77, blue: 0.66)
         }
     }
@@ -47,9 +50,12 @@ enum WidgetInk {
 struct WidgetSurface: View {
     let service: WidgetService
     var body: some View {
-        if case .grok = service {
+        switch service {
+        case .grok:
             Color(red: 0.102, green: 0.110, blue: 0.122)
-        } else {
+        case .doubao:
+            Color(red: 0.090, green: 0.095, blue: 0.105)
+        default:
             LinearGradient(colors: [Color(red: 0.16, green: 0.16, blue: 0.18), Color(red: 0.085, green: 0.09, blue: 0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 .overlay { LinearGradient(colors: [service.accent.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing) }
         }

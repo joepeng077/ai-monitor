@@ -25,6 +25,7 @@
 		7CB3F57040AD491D679ECC5C /* MonitorMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D46334DAC4791415DDAB29 /* MonitorMenu.swift */; };
 		7D952E0931C8053B622005E6 /* PublicWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6339A09FD91397A2ACF3261F /* PublicWidgetSnapshot.swift */; };
 		7E1DC0FF55B9F59A426146D5 /* GeminiCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95BE60E3B0D28A30AA1DBF8 /* GeminiCard.swift */; };
+		81557D74C260EF665203E851 /* DoubaoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87DE5EA98F681A447103FB3E /* DoubaoCard.swift */; };
 		8D100E261CC08D0E8346D767 /* UsageChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9204A8D0E4A21AE3FDAC9FC0 /* UsageChart.swift */; };
 		8F8F9D268BD7CBA70AB29010 /* WidgetDisplayValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2AE5EE858E907FD0922226 /* WidgetDisplayValidation.swift */; };
 		9055EC1210FAAF5473B63909 /* WidgetQuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D6F1DD307747BDC6C0F710 /* WidgetQuota.swift */; };
@@ -86,6 +87,7 @@
 		612F982FB868FF21FA697815 /* MonitorMenuFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorMenuFooter.swift; sourceTree = "<group>"; };
 		6339A09FD91397A2ACF3261F /* PublicWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PublicWidgetSnapshot.swift; sourceTree = "<group>"; };
 		72D46334DAC4791415DDAB29 /* MonitorMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorMenu.swift; sourceTree = "<group>"; };
+		87DE5EA98F681A447103FB3E /* DoubaoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoubaoCard.swift; sourceTree = "<group>"; };
 		8D9110EAC3E1153B5427041D /* ProviderStatusRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderStatusRow.swift; sourceTree = "<group>"; };
 		91B9785DE4CFCE2FC4C7ACC3 /* SystemSummaryStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSummaryStrip.swift; sourceTree = "<group>"; };
 		9204A8D0E4A21AE3FDAC9FC0 /* UsageChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageChart.swift; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				4C691957DA1CA8941FBBEFCF /* ClaudeCards.swift */,
 				DBE1A8740E91AB85B720A937 /* CodexCards.swift */,
 				5D8C4B040D06630F1E4A92F8 /* DeepSeekCard.swift */,
+				87DE5EA98F681A447103FB3E /* DoubaoCard.swift */,
 				F95BE60E3B0D28A30AA1DBF8 /* GeminiCard.swift */,
 				5D27EC24D378F744506597E5 /* GrokCard.swift */,
 				481E64F667983AA24ABB8CB2 /* Info.plist */,
@@ -263,6 +266,7 @@
 				CF76038F1E57F11E6156CFCD /* CreditDisplayData.swift in Sources */,
 				700D7140C40656EE936704BE /* DeepSeekCard.swift in Sources */,
 				0D15507D0E632A5775AF56DA /* DeepSeekDisplayData.swift in Sources */,
+				81557D74C260EF665203E851 /* DoubaoCard.swift in Sources */,
 				7E1DC0FF55B9F59A426146D5 /* GeminiCard.swift in Sources */,
 				97B5E87A8FD625DF2473B8B8 /* GrokCard.swift in Sources */,
 				EA990357C246DC6219958EB5 /* LocalOnlyPolicy.swift in Sources */,

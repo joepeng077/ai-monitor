@@ -83,6 +83,21 @@ struct GrokWeeklyWidget: Widget {
     }
 }
 
+struct DoubaoQuotaWidget: Widget {
+    let kind = "io.github.joepeng077.aimonitor.doubao"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            DoubaoCard(snapshot: .empty, now: entry.date)
+                .containerBackground(for: .widget) { WidgetSurface(service: .doubao) }
+        }
+        .configurationDisplayName("豆包工作 额度总览")
+        .description("每月额度剩余、重置时间与近 5 天月额度已用比例。账户读取未启用。")
+        .supportedFamilies([.systemSmall, .systemMedium])
+        .contentMarginsDisabled()
+    }
+}
+
 struct ClaudeStatusWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.claude"
     var body: some WidgetConfiguration {
@@ -175,5 +190,6 @@ struct MonitorWidgets: WidgetBundle {
         CodexSquareWidget()
         GeminiOverviewWidget()
         GrokWeeklyWidget()
+        DoubaoQuotaWidget()
     }
 }

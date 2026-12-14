@@ -19,6 +19,9 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         XCTAssertTrue(snapshot.geminiUsageDays.isEmpty)
         XCTAssertEqual(snapshot.grokWeekly, WidgetQuota())
         XCTAssertNil(snapshot.grokQuotaScope)
+        XCTAssertEqual(snapshot.doubaoMonthly, WidgetQuota())
+        XCTAssertNil(snapshot.doubaoAccountPlan)
+        XCTAssertTrue(snapshot.doubaoUsedDays.isEmpty)
         XCTAssertFalse(LocalOnlyPolicy.permitsAccountAutomation)
     }
 
@@ -119,5 +122,23 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(series.map { calendar.component(.hour, from: $0.date) }, [0, 0, 0, 0, 0])
         XCTAssertTrue(series.allSatisfy { $0.value == nil })
         XCTAssertEqual(series[4].date.timeIntervalSince(series[3].date), 23 * 60 * 60)
+    }
+
+    func testDoubaoMonthlyQuotaKeepsZeroAndDropsInvalidUsedPercent() {
+        let reset = Date(timeIntervalSince1970: 1_800_000_000)
+        let day = Date(timeIntervalSince1970: 1_799_900_000)
+        let snapshot = PublicWidgetSnapshot(
+            doubaoMonthly: WidgetQuota(remainingPercent: 0, resetsAt: reset),
+            doubaoAccountPlan: "  高级套餐  ",
+            doubaoUsedDays: [
+                WidgetUsageDay(date: day, value: 0),
+                WidgetUsageDay(date: day.addingTimeInterval(60), value: 140),
+                WidgetUsageDay(date: day.addingTimeInterval(120), value: nil)
+            ]
+        )
+        XCTAssertEqual(snapshot.doubaoMonthly.remainingPercent, 0)
+        XCTAssertEqual(snapshot.doubaoMonthly.resetsAt, reset)
+        XCTAssertEqual(snapshot.doubaoUsedDays.map(\.value), [0, nil])
+        XCTAssertNil(WidgetQuota(remainingPercent: 101).remainingPercent)
     }
 }

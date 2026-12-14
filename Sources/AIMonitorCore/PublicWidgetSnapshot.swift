@@ -19,6 +19,11 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
     public let grokWeekly: WidgetQuota
     /// Either "shared" or "standalone" when the quota scope is known.
     public let grokQuotaScope: String?
+    /// 豆包工作 monthly quota window.
+    public let doubaoMonthly: WidgetQuota
+    public let doubaoAccountPlan: String?
+    /// Month-to-date used percentage observed for each day, 0...100.
+    public let doubaoUsedDays: [WidgetUsageDay]
 
     public static let empty = PublicWidgetSnapshot()
 
@@ -37,7 +42,10 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
         geminiAccountPlan: String? = nil,
         geminiUsageDays: [WidgetUsageDay] = [],
         grokWeekly: WidgetQuota = WidgetQuota(),
-        grokQuotaScope: String? = nil
+        grokQuotaScope: String? = nil,
+        doubaoMonthly: WidgetQuota = WidgetQuota(),
+        doubaoAccountPlan: String? = nil,
+        doubaoUsedDays: [WidgetUsageDay] = []
     ) {
         self.accountPlan = WidgetDisplayValidation.text(accountPlan, maximumLength: 40)
         self.refreshedAt = refreshedAt
@@ -53,6 +61,9 @@ public struct PublicWidgetSnapshot: Sendable, Equatable {
         self.geminiAccountPlan = WidgetDisplayValidation.text(geminiAccountPlan, maximumLength: 40)
         self.geminiUsageDays = geminiUsageDays
         self.grokWeekly = grokWeekly
+        self.doubaoMonthly = doubaoMonthly
+        self.doubaoAccountPlan = WidgetDisplayValidation.text(doubaoAccountPlan, maximumLength: 40)
+        self.doubaoUsedDays = doubaoUsedDays.filter { ($0.value ?? 0) <= 100 }
         switch grokQuotaScope {
         case "shared", "standalone":
             self.grokQuotaScope = grokQuotaScope
