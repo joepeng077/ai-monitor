@@ -93,3 +93,135 @@ struct FableQuotaLine: View {
         }.frame(height: 17).accessibilityElement(children: .combine)
     }
 }
+
+struct ClaudeSquareCard: View {
+    let snapshot: PublicWidgetSnapshot
+    let now: Date
+
+    private static let cream = Color(red: 0.98, green: 0.95, blue: 0.91)
+    private static let gold = Color(red: 0.98, green: 0.69, blue: 0.32)
+    private static let warning = Color(red: 1.00, green: 0.40, blue: 0.37)
+
+    private var windows: [(id: String, title: String, quota: WidgetQuota)] {
+        [("fiveHour", "5 小时剩余", snapshot.fiveHour), ("weekly", "每周剩余", snapshot.weekly)]
+            .filter { $0.quota.remainingPercent != nil || $0.quota.resetsAt != nil }
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let compact = geometry.size.height < 154
+            let windows = windows
+            VStack(alignment: .leading, spacing: 0) {
+                header(compact: compact)
+                if windows.isEmpty {
+                    Spacer(minLength: 4)
+                    Text("额度未启用")
+                        .font(.system(size: 15, weight: .semibold))
+                    Spacer(minLength: 4)
+                } else {
+                    ForEach(windows, id: \.id) { window in
+                        Spacer(minLength: compact ? 3 : 5)
+                        quota(window.title, quota: window.quota, single: windows.count == 1, compact: compact)
+                    }
+                    if windows.count == 1 { Spacer(minLength: 0) }
+                }
+            }
+            .padding(.horizontal, compact ? 12 : 15)
+            .padding(.vertical, compact ? 10 : 13)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .foregroundStyle(Self.cream)
+        }
+    }
+
+    private func header(compact: Bool) -> some View {
+        HStack(spacing: compact ? 3 : 5) {
+            Image(systemName: WidgetService.claude.symbol)
+                .font(.system(size: compact ? 14 : 15, weight: .semibold))
+                .foregroundStyle(WidgetService.claude.accent)
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+            Text("Claude")
+                .font(.system(size: compact ? 13 : 14, weight: .semibold))
+                .fixedSize()
+            Spacer(minLength: 0)
+            Text(snapshot.accountPlan ?? "未启用")
+                .font(.system(size: compact ? 9 : 10, weight: .medium, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(Self.cream.opacity(0.69))
+                .padding(.horizontal, compact ? 3 : 5)
+                .frame(height: 17)
+                .background(Self.cream.opacity(0.075), in: Capsule())
+        }
+        .frame(height: 20)
+    }
+
+    private func currentPercent(_ quota: WidgetQuota) -> Double? {
+        if let resetAt = quota.resetsAt, resetAt <= now { return nil }
+        return quota.remainingPercent
+    }
+
+    private func quota(_ title: String, quota: WidgetQuota, single: Bool, compact: Bool) -> some View {
+        let percent = currentPercent(quota)
+        let label = Text(title)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Self.cream.opacity(0.69))
+            .lineLimit(1)
+        return VStack(alignment: .leading, spacing: compact ? 2 : 3) {
+            if single {
+                label
+                Text(WidgetText.percent(percent))
+                    .font(.system(size: compact ? 33 : 38, weight: .semibold, design: .rounded))
+                    .tracking(-1)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    label
+                    Spacer(minLength: 0)
+                    Text(WidgetText.percent(percent))
+                        .font(.system(size: compact ? 17 : 19, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .fixedSize()
+                }
+            }
+            battery(percent).frame(height: single ? 13 : 10)
+            Text(resetText(quota))
+                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .foregroundStyle(Self.cream.opacity(0.69))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func battery(_ percent: Double?) -> some View {
+        let tint: Color = percent.map { $0 < 20 ? Self.warning : ($0 < 40 ? Self.gold : WidgetService.claude.accent) }
+            ?? WidgetInk.muted
+        return QuotaSegments(percent: percent, accent: tint, count: 12)
+            .accessibilityHidden(true)
+    }
+
+    private func resetText(_ quota: WidgetQuota) -> String {
+        guard let resetAt = quota.resetsAt else {
+            return quota.remainingPercent == nil ? "额度未启用" : "暂无重置时间"
+        }
+        guard resetAt > now else { return "等待额度更新" }
+        let calendar = Calendar.current
+        let clock: Date.FormatStyle = .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+        if calendar.isDate(resetAt, inSameDayAs: now) { return resetAt.formatted(clock) + " 重置" }
+        return resetAt.formatted(clock.month().day()) + " 重置"
+    }
+}
+
+struct ClaudeSquareBackground: View {
+    var body: some View {
+        LinearGradient(colors: [
+            Color(red: 0.16, green: 0.128, blue: 0.11),
+            Color(red: 0.105, green: 0.096, blue: 0.088),
+            Color(red: 0.085, green: 0.078, blue: 0.074)
+        ], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}

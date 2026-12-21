@@ -137,6 +137,21 @@ struct ClaudeOverviewWidget: Widget {
     }
 }
 
+struct ClaudeSquareWidget: Widget {
+    let kind = "io.github.joepeng077.aimonitor.claude.square"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            ClaudeSquareCard(snapshot: .empty, now: entry.date)
+                .containerBackground(for: .widget) { ClaudeSquareBackground() }
+        }
+        .configurationDisplayName("Claude 剩余额度")
+        .description("在小方格显示 5 小时和每周剩余额度及重置时间。账户读取未启用。")
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
 struct DeepSeekBalanceWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.deepseek"
     var body: some WidgetConfiguration {
@@ -185,6 +200,7 @@ struct MonitorWidgets: WidgetBundle {
         ClaudeSmallWidget()
         ClaudeStatusWidget()
         ClaudeOverviewWidget()
+        ClaudeSquareWidget()
         CodexSummaryWidget()
         CodexFiveDayWidget()
         CodexSquareWidget()
