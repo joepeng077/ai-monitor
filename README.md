@@ -1,85 +1,63 @@
 # AI Monitor
 
-AI Monitor 是一个本机优先的 macOS 菜单栏工具和 WidgetKit 小组件集合。
+[English](README.en.md) · [组件清单](docs/WIDGETS.md) · [安全边界](docs/SECURITY.md) · [更新日志](CHANGELOG.md)
 
-> 公开版 `1.5.0` 提供十三种小组件。Mac 组件显示本机系统指标，账户组件显示「未启用」。
+**公开版 1.6.0（构建 10）** 是一个本机优先的 macOS 菜单栏应用，包含 13 种 WidgetKit 小组件。打开菜单即可查看这台 Mac 的状态。Mac 状态组件独立采样，其余 12 种账户组件显示「未启用」。界面语言为简体中文。
 
-## 1.5.0 更新
+## 第一次使用
 
-- 新增**Claude 剩余额度**小号方格。5 小时与每周剩余额度上下排列，各带 12 段电量条和重置时间；仅有一项额度时放大该项剩余百分比。剩余低于 40% 时电量条用金色，低于 20% 时用红色，到达重置时间后隐藏旧百分比。
-- 组件使用 macOS 系统图标和暖色深色背景。公开版账户读取继续关闭，组件显示「未启用」。
-
-## 1.4.0 更新
-
-- 新增**豆包工作 额度总览**，提供中号长条和小号方格两种尺寸。长条左侧显示每月额度剩余与重置时间，右侧显示近 5 天的月额度已用比例；小号突出剩余百分比、分段条和重置时间。
-- 组件使用 macOS 系统图标。公开版账户读取继续关闭，组件显示「未启用」。
-
-## 1.3.0 更新
-
-- **Codex 剩余额度**新增小号方格。两项额度上下排列，仅有一项时用大数字突出该项剩余额度。
-- **Gemini 额度总览**新增中号双栏。左侧显示 5 小时与每周额度，右侧显示含今日的五日 Token 用量，额度条与柱图统一使用 Gemini 蓝。
-- **Grok Bot 周额度**新增小号方格，突出剩余百分比、分段电池和重置时间。展示模型可区分共享周额度与独立周额度。
-
-这三款组件使用 macOS 系统图标。公开版账户读取继续关闭。
-
-## 1.2.0 更新
-
-- 独立实现目前保留的八种组件界面：Mac 状态、DeepSeek 余额与五日消耗、WorkBuddy 用量、Claude 用量／双额度／总览、Codex 总览／双限额与五日用量。
-- 不包含已移除的 Claude 额度焦点、Codex 周额度和 Codex 横向周额度。
-- 增加仅供展示的可选额度、重置次数、Fable、费用和用量模型；未知值与真实 0 分开显示。
-- 账户读取继续关闭；没有新增账号连接、数据导入入口、后台采集或网络请求。界面预览不代表账户功能已接入。
-- 保留已有公开组件标识，使用系统符号，不分发本机私有实现或品牌图片。
-
-组件范围及兼容说明见 [docs/WIDGETS.md](docs/WIDGETS.md)。
-
-## 1.1.3 更新
-
-- 套餐标签继续使用安全快照提供的原文，保留 `Pro 5x`、`Pro 10x`、`Pro 50x`、`Plus` 的大小写与空格。
-- 公开版不根据账户代码推断套餐，也不包含本机专属套餐覆盖。
-
-## 1.1.2 更新
-
-- 固化套餐显示的单一来源：公开版只展示安全 provider 或本地脱敏导入提供的 `accountPlan`。
-- 当前 `accountPlan` 优先于旧版 `planLabel`；当前值无效时隐藏标签，不回退为旧付费套餐。
-- 不保留本机套餐覆盖，账户自动读取继续保持关闭。
-
-## 1.1.1 更新
-
-- Codex 套餐显示改为由脱敏快照动态提供，不再允许界面回退到固定的付费套餐。
-- 菜单与桌面组件共用可选的 `MonitorSnapshot.accountPlan`；安全 provider 传入 `Free` 时，两处都会显示 `Free`。
-- 旧版 `planLabel` 快照仍可读取；没有套餐值时隐藏标签，未配置状态保持不变。
-- 账户自动读取仍然关闭，本次没有加入 Cookie、令牌、私有日志或非公开接口访问。
-
-## 1.1.0 更新
-
-- 菜单栏弹窗改为 304pt 紧凑原生概览：顶部显示 Mac 摘要，下面依次排列 Codex、Claude、WorkBuddy 状态。
-- 删除宽面板、重复说明和卡片嵌套，刷新与退出收进底部命令区。
-- 三个账户服务继续显示中性“未启用”状态；本次更新没有加入 Cookie、钥匙串、私有日志或非公开账户接口读取。
-- 四张桌面小组件及其隐私边界保持不变。
-
-## 安全边界
-
-- 不提交、读取或上传 API Key、Cookie、令牌、钥匙串、浏览器资料或其他应用私有文件。
-- 不含遥测、分析 SDK 或后台服务。
-- 账户自动刷新尚未开放。各服务需要先有公开、允许使用的数据方式与单独的隐私审查。
-- 所有图标均使用 macOS 系统符号。各服务名称的使用见 [NOTICE.md](NOTICE.md)。
-
-## 本地构建
-
-要求：macOS 14+、Xcode 26+。仓库已包含 Xcode 工程；只有在修改 `project.yml` 后才需要 [XcodeGen](https://github.com/yonaskolb/XcodeGen)。
+1. 在 macOS 14 或更高版本上用 Xcode 27 构建。仓库附带 Xcode 工程，无需先安装 XcodeGen，也无需配置任何账户。
+2. 在有图形会话的终端中运行以下命令。验证脚本先运行 Swift 测试，再构建未配置开发者签名的 Debug 应用，并核对宿主和内嵌扩展的版本号。
 
 ```sh
-xcodebuild -project AIMonitor.xcodeproj -scheme AIMonitor -configuration Debug build CODE_SIGNING_ALLOWED=NO
+./scripts/verify.sh
+open -n "$PWD/build/DerivedData/Build/Products/Debug/AI Monitor.app"
 ```
 
-在 Xcode 中选择你的 Development Team 后，即可为自己的 Mac 构建和安装。首次运行后，从系统小组件库选择所需样式。
+3. 在屏幕顶部菜单栏找到心电图图标。应用没有常驻 Dock 图标或主窗口。展开面板会采样一次。按 **⌘R** 重新读取本机状态，按 **⌘Q** 退出当前实例。手动刷新只请求更新公开版 Mac 组件，实际调度由系统决定。
+4. 如需在桌面使用组件，请在 Xcode 中为宿主和扩展选择自己的签名团队，运行应用，再从系统的「编辑小组件」中添加。命令行编译通过不保证组件已注册。已有同名应用时，请按构建路径区分实例，避免按名称批量退出。
 
-## 验证
+## 如何看读数
+
+| 显示项 | 含义 |
+| --- | --- |
+| CPU 逻辑核、物理内存 | 系统报告的逻辑处理器数和物理内存总量。两者均为硬件规格 |
+| 系统盘可用 | 根卷可用字节数。下方同时列出已用比例与总容量，口径可能与包含可清理空间的系统界面不同 |
+| 唤醒时长 | 开机后累计的系统唤醒时间，不含睡眠 |
+| 热状态、低电量模式 | 系统给出的热状态等级和低电量模式开关，不表示摄氏温度或剩余电量 |
+| 已更新、待刷新、已过期 | 采样后不足 5 分钟、5 至不足 15 分钟、至少 15 分钟。过期或时间回拨时隐藏旧读数 |
+| `—`、`0` | 分别表示未知和实际测得的零。新鲜度指采样时间，部分指标仍可能缺失 |
+
+菜单展开期间会重新评估读数年龄。Mac 组件使用自己的时间线，可能与菜单短暂不同步。卡片上的时间为本地采样时间。过期后可打开菜单手动刷新。
+
+### 1.6.0 的展示模型
+
+只有测试和离屏示例提供虚构账户数据。额度按原始剩余百分比分为正常（≥ 40%）、偏低（≥ 20% 且 < 40%）和紧张（< 20%）。低于 1% 的正值显示 `<1%`。到达各自重置时刻后，旧百分比与进度条填充一起隐藏。跨时区、缺失日期、跨月费用及无效快照的处理见[组件说明](docs/WIDGETS.md)。
+
+## 开发与验证
+
+Swift 6，macOS 14+，本次验证使用 Xcode 27.3。Swift 包只包含 `AIMonitorCore` 和 XCTest。应用与扩展直接编译相同的核心源码。可分别执行以下命令。
 
 ```sh
 swift test
+xcodebuild -project AIMonitor.xcodeproj -scheme AIMonitor -configuration Debug \
+  -derivedDataPath build/DerivedData build CODE_SIGNING_ALLOWED=NO
 ```
 
-更多发布和安全要求见 [docs/SECURITY.md](docs/SECURITY.md)。
+| 命令 | 输出和适用场景 |
+| --- | --- |
+| `./scripts/verify.sh --enable-code-coverage` | 运行测试、用 LLVM 汇总核心源码覆盖率、构建并核对包版本 |
+| `./scripts/render-previews.sh --1x` | 用虚构样本生成 `build/cards-empty.png`、`build/cards-synthetic.png` 和 `build/menu-synthetic.png`。省略 `--1x` 得到 2 倍图 |
+| `./scripts/smoke-test.sh` | 在已登录的图形会话中对刚构建的 Debug 包执行 `open -n -W`。新实例用专用参数报告自己的 PID，主队列 8 秒后再次响应并自行退出。脚本核对两次 PID，无需按名称查找进程 |
 
-版本变化见 [CHANGELOG.md](CHANGELOG.md)。
+受限环境若无法启动 LaunchServices，需在正常图形会话复核启动。离屏图片不覆盖系统组件调度、桌面着色和 VoiceOver 实机朗读。
+
+修改 `project.yml` 后请同步已提交的 `AIMonitor.xcodeproj`。版本和构建号在工程级 `MARKETING_VERSION`、`CURRENT_PROJECT_VERSION` 定义，两个 Info.plist 都通过变量引用。若使用 XcodeGen，可运行 `xcodegen generate` 后核对差异。
+
+**核心库迁移**  1.6.0 将 `MachineVitals` 的数值读数和 `diskPercentUsed`、`MonitorSnapshot.refreshedAt`、`DeepSeekDisplayData.currencyCode` 改为可选值。调用方应显式处理未知。合法旧快照仍可解码，只有缺少 `accountPlan` 键时才读取旧版 `planLabel`。详细变更见[审计报告](docs/AUDIT-1.6.0.md)。
+
+## 隐私与贡献
+
+公开版独立实现，只使用公开系统指标和系统符号。没有登录、数据导入入口、账户自动读取、网络请求、遥测、分析 SDK 或常驻后台服务。不会读取 API Key、Cookie、令牌、钥匙串、浏览器资料或其他应用的私有文件。`LocalOnlyPolicy.permitsAccountAutomation` 固定为 `false`。
+
+[贡献指南](CONTRIBUTING.md) · [来源与商标](NOTICE.md) · [MIT 许可](LICENSE)

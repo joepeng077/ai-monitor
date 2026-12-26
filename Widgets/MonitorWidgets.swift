@@ -1,14 +1,46 @@
 import SwiftUI
 import WidgetKit
 
-struct PublicWidgetMoment: TimelineEntry { let date: Date }
+struct PublicWidgetMoment: TimelineEntry {
+    let date: Date
+    var snapshot: WidgetPresentation { PublicWidgetSnapshot.empty.presentation(at: date) }
+}
 
+/// Disabled account charts need a new date axis only at the next local day boundary.
 struct PublicWidgetTimeline: TimelineProvider {
     func placeholder(in context: Context) -> PublicWidgetMoment { .init(date: .now) }
-    func getSnapshot(in context: Context, completion: @escaping (PublicWidgetMoment) -> Void) { completion(.init(date: .now)) }
+
+    func getSnapshot(in context: Context, completion: @escaping (PublicWidgetMoment) -> Void) {
+        completion(placeholder(in: context))
+    }
+
     func getTimeline(in context: Context, completion: @escaping (Timeline<PublicWidgetMoment>) -> Void) {
         let now = Date.now
-        completion(Timeline(entries: [.init(date: now)], policy: .after(now.addingTimeInterval(300))))
+        let midnight = Calendar.current.dateInterval(of: .day, for: now)?.end
+        completion(Timeline(entries: [.init(date: now)], policy: midnight.map(TimelineReloadPolicy.after) ?? .never))
+    }
+}
+
+struct MacMoment: TimelineEntry {
+    let date: Date
+    let sample: VitalsSample
+}
+
+struct MacTimeline: TimelineProvider {
+    func placeholder(in context: Context) -> MacMoment {
+        let now = Date.now
+        return MacMoment(date: now, sample: VitalsSample(vitals: .unknown, refreshedAt: now))
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (MacMoment) -> Void) {
+        let sample = VitalsSample.read()
+        completion(MacMoment(date: sample.refreshedAt, sample: sample))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<MacMoment>) -> Void) {
+        let sample = VitalsSample.read()
+        let entries = sample.timelineDates.map { MacMoment(date: $0, sample: sample) }
+        completion(Timeline(entries: entries, policy: .after(sample.nextRefresh)))
     }
 }
 
@@ -16,7 +48,7 @@ struct CodexSummaryWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.codex"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            CodexFamilyCard(snapshot: .empty, now: entry.date)
+            CodexFamilyCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .codex) }
         }
         .configurationDisplayName("Codex 总览")
@@ -29,7 +61,7 @@ struct CodexFiveDayWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.codex.fiveDay"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            CodexFiveDayCard(snapshot: .empty, now: entry.date)
+            CodexFiveDayCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .codex) }
         }
         .configurationDisplayName("Codex 双限额与五日用量")
@@ -43,7 +75,7 @@ struct CodexSquareWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            CodexSquareCard(snapshot: .empty, now: entry.date)
+            CodexSquareCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .codex) }
         }
         .configurationDisplayName("Codex 剩余额度")
@@ -58,7 +90,7 @@ struct GeminiOverviewWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            GeminiCard(snapshot: .empty, now: entry.date)
+            GeminiCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .gemini) }
         }
         .configurationDisplayName("Gemini 额度总览")
@@ -73,7 +105,7 @@ struct GrokWeeklyWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            GrokCard(snapshot: .empty, now: entry.date)
+            GrokCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .grok) }
         }
         .configurationDisplayName("Grok Bot 周额度")
@@ -88,7 +120,7 @@ struct DoubaoQuotaWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            DoubaoCard(snapshot: .empty, now: entry.date)
+            DoubaoCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .doubao) }
         }
         .configurationDisplayName("豆包工作 额度总览")
@@ -101,8 +133,8 @@ struct DoubaoQuotaWidget: Widget {
 struct ClaudeStatusWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.claude"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { _ in
-            ClaudeDualCard(snapshot: .empty)
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            ClaudeDualCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .claude) }
         }
         .configurationDisplayName("Claude 双额度")
@@ -114,8 +146,8 @@ struct ClaudeStatusWidget: Widget {
 struct ClaudeSmallWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.claude.small"
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { _ in
-            ClaudeSmallCard(snapshot: .empty)
+        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
+            ClaudeSmallCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .claudeSmall) }
         }
         .configurationDisplayName("Claude 用量")
@@ -128,7 +160,7 @@ struct ClaudeOverviewWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.claude.overview"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            ClaudeOverviewCard(snapshot: .empty, now: entry.date)
+            ClaudeOverviewCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .claude) }
         }
         .configurationDisplayName("Claude 总览")
@@ -142,7 +174,7 @@ struct ClaudeSquareWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            ClaudeSquareCard(snapshot: .empty, now: entry.date)
+            ClaudeSquareCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { ClaudeSquareBackground() }
         }
         .configurationDisplayName("Claude 剩余额度")
@@ -156,7 +188,7 @@ struct DeepSeekBalanceWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.deepseek"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            DeepSeekCard(snapshot: .empty, now: entry.date)
+            DeepSeekCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .deepSeek) }
         }
         .configurationDisplayName("DeepSeek 余额与五日消耗")
@@ -169,7 +201,7 @@ struct WorkBuddyCreditsWidget: Widget {
     let kind = "io.github.joepeng077.aimonitor.workbuddy"
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            WorkBuddyFamilyCard(snapshot: .empty, now: entry.date)
+            WorkBuddyFamilyCard(snapshot: entry.snapshot)
                 .containerBackground(for: .widget) { WidgetSurface(service: .workBuddy) }
         }
         .configurationDisplayName("WorkBuddy 用量")
@@ -179,14 +211,14 @@ struct WorkBuddyCreditsWidget: Widget {
 }
 
 struct MacVitalsWidget: Widget {
-    let kind = "io.github.joepeng077.aimonitor.mac"
+    let kind = VitalsSample.widgetKind
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: PublicWidgetTimeline()) { entry in
-            MacVitalsCard(vitals: .read(), now: entry.date)
+        StaticConfiguration(kind: kind, provider: MacTimeline()) { entry in
+            MacVitalsCard(sample: entry.sample, now: entry.date)
                 .containerBackground(for: .widget) { WidgetSurface(service: .mac) }
         }
         .configurationDisplayName("Mac 状态")
-        .description("查看 CPU 核心数、总内存与系统盘可用空间。")
+        .description("查看 CPU 逻辑核心、物理内存、系统盘、唤醒时长、热状态与低电量模式。")
         .supportedFamilies([.systemMedium]).contentMarginsDisabled()
     }
 }

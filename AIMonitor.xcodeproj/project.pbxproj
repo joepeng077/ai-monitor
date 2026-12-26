@@ -41,10 +41,16 @@
 		D434990A73B2958855B161C5 /* AIMonitorWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F594ACA67B89A4F30389E97B /* AIMonitorWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D7BCB0476A35FDE88E60F162 /* MonitorSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB3CA3FD9A14660DFC964E78 /* MonitorSnapshot.swift */; };
 		E2C51AEC1E3BF173BF6F25A4 /* MachineVitals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A932F990F7D0C4B1C948E174 /* MachineVitals.swift */; };
+		892E797C51F74F0E9D9E3997 /* VitalsSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A653B3632947248384C5EC /* VitalsSample.swift */; };
+		8A55DE0331364041B5E54060 /* DisplayFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3679DB2B25472691A0AEA5 /* DisplayFormat.swift */; };
+		5CB926A63107498381E67741 /* DataFreshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E37DF3ECAC245C79A5DD919 /* DataFreshness.swift */; };
 		EA990357C246DC6219958EB5 /* LocalOnlyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DDB61FB5EE87E5CF638F1E5 /* LocalOnlyPolicy.swift */; };
 		EE5A1EB36989638BF2EE3D0E /* ClaudeCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C691957DA1CA8941FBBEFCF /* ClaudeCards.swift */; };
 		F6E2F3270FB924358FA464D5 /* ProviderStatusRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9110EAC3E1153B5427041D /* ProviderStatusRow.swift */; };
 		F6FCFC14B68414297FD019CB /* MachineVitals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A932F990F7D0C4B1C948E174 /* MachineVitals.swift */; };
+		D215D4FCF4F34F65A87BC2D9 /* VitalsSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A653B3632947248384C5EC /* VitalsSample.swift */; };
+		58840FB892B44FC88B8B4FCC /* DisplayFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3679DB2B25472691A0AEA5 /* DisplayFormat.swift */; };
+		FA22D173DBA74DC69AEA0FFD /* DataFreshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E37DF3ECAC245C79A5DD919 /* DataFreshness.swift */; };
 		FFC04308E5639C9D42BB3A40 /* QuotaDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA7B8191C4CA812FA770804A /* QuotaDisplay.swift */; };
 /* End PBXBuildFile section */
 
@@ -94,6 +100,9 @@
 		9DDB61FB5EE87E5CF638F1E5 /* LocalOnlyPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalOnlyPolicy.swift; sourceTree = "<group>"; };
 		A1348D0A6F2DD5268093D45F /* DeepSeekDisplayData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepSeekDisplayData.swift; sourceTree = "<group>"; };
 		A932F990F7D0C4B1C948E174 /* MachineVitals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MachineVitals.swift; sourceTree = "<group>"; };
+		03A653B3632947248384C5EC /* VitalsSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitalsSample.swift; sourceTree = "<group>"; };
+		AD3679DB2B25472691A0AEA5 /* DisplayFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayFormat.swift; sourceTree = "<group>"; };
+		7E37DF3ECAC245C79A5DD919 /* DataFreshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataFreshness.swift; sourceTree = "<group>"; };
 		B556017BE7D9E87E0E57BB1A /* WidgetUsageDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetUsageDay.swift; sourceTree = "<group>"; };
 		BA7B8191C4CA812FA770804A /* QuotaDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaDisplay.swift; sourceTree = "<group>"; };
 		BB3CA3FD9A14660DFC964E78 /* MonitorSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorSnapshot.swift; sourceTree = "<group>"; };
@@ -159,6 +168,9 @@
 				A1348D0A6F2DD5268093D45F /* DeepSeekDisplayData.swift */,
 				9DDB61FB5EE87E5CF638F1E5 /* LocalOnlyPolicy.swift */,
 				A932F990F7D0C4B1C948E174 /* MachineVitals.swift */,
+				03A653B3632947248384C5EC /* VitalsSample.swift */,
+				AD3679DB2B25472691A0AEA5 /* DisplayFormat.swift */,
+				7E37DF3ECAC245C79A5DD919 /* DataFreshness.swift */,
 				BB3CA3FD9A14660DFC964E78 /* MonitorSnapshot.swift */,
 				6339A09FD91397A2ACF3261F /* PublicWidgetSnapshot.swift */,
 				4A2AE5EE858E907FD0922226 /* WidgetDisplayValidation.swift */,
@@ -272,6 +284,9 @@
 				EA990357C246DC6219958EB5 /* LocalOnlyPolicy.swift in Sources */,
 				350A1DC10622A45861B54C41 /* MacVitalsCard.swift in Sources */,
 				E2C51AEC1E3BF173BF6F25A4 /* MachineVitals.swift in Sources */,
+				892E797C51F74F0E9D9E3997 /* VitalsSample.swift in Sources */,
+				8A55DE0331364041B5E54060 /* DisplayFormat.swift in Sources */,
+				5CB926A63107498381E67741 /* DataFreshness.swift in Sources */,
 				56CCB6C173299E88486D13EB /* MonitorSnapshot.swift in Sources */,
 				5FB40205F5E4568BA4CDE64C /* MonitorWidgets.swift in Sources */,
 				C4FFF7106D666288A60FF02F /* PublicWidgetSnapshot.swift in Sources */,
@@ -294,6 +309,9 @@
 				9E98B6157FCBBA2F89200CFC /* DeepSeekDisplayData.swift in Sources */,
 				CA9672AED6F8322E6FEFD243 /* LocalOnlyPolicy.swift in Sources */,
 				F6FCFC14B68414297FD019CB /* MachineVitals.swift in Sources */,
+				D215D4FCF4F34F65A87BC2D9 /* VitalsSample.swift in Sources */,
+				58840FB892B44FC88B8B4FCC /* DisplayFormat.swift in Sources */,
+				FA22D173DBA74DC69AEA0FFD /* DataFreshness.swift in Sources */,
 				7CB3F57040AD491D679ECC5C /* MonitorMenu.swift in Sources */,
 				9FAE6B80A0824DA69DF10CA3 /* MonitorMenuFooter.swift in Sources */,
 				5DFA79A788D927A3D82704E7 /* MonitorMenuHeader.swift in Sources */,
@@ -371,7 +389,9 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				CURRENT_PROJECT_VERSION = 10;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.6.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -444,7 +464,9 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				CURRENT_PROJECT_VERSION = 10;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.6.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

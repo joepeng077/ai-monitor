@@ -124,7 +124,7 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(series[4].date.timeIntervalSince(series[3].date), 23 * 60 * 60)
     }
 
-    func testDoubaoMonthlyQuotaKeepsZeroAndDropsInvalidUsedPercent() {
+    func testDoubaoMonthlyQuotaKeepsZeroAndMarksInvalidUsedPercentUnknown() {
         let reset = Date(timeIntervalSince1970: 1_800_000_000)
         let day = Date(timeIntervalSince1970: 1_799_900_000)
         let snapshot = PublicWidgetSnapshot(
@@ -138,7 +138,7 @@ final class PublicWidgetSnapshotTests: XCTestCase {
         )
         XCTAssertEqual(snapshot.doubaoMonthly.remainingPercent, 0)
         XCTAssertEqual(snapshot.doubaoMonthly.resetsAt, reset)
-        XCTAssertEqual(snapshot.doubaoUsedDays.map(\.value), [0, nil])
+        XCTAssertEqual(snapshot.doubaoUsedDays.map(\.value), [0, nil, nil])
         XCTAssertNil(WidgetQuota(remainingPercent: 101).remainingPercent)
     }
 }

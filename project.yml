@@ -5,6 +5,8 @@ options:
   createIntermediateGroups: true
 settings:
   base:
+    MARKETING_VERSION: "1.6.0"
+    CURRENT_PROJECT_VERSION: "10"
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
 targets:
@@ -18,8 +20,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: AI Monitor
-        CFBundleShortVersionString: "1.5.0"
-        CFBundleVersion: "9"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true
         NSHumanReadableCopyright: "Copyright 2026 AI Monitor contributors"
     settings:
@@ -39,8 +41,8 @@ targets:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: AI Monitor Widgets
-        CFBundleShortVersionString: "1.5.0"
-        CFBundleVersion: "9"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

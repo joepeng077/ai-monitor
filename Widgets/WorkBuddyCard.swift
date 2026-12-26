@@ -3,48 +3,55 @@ import WidgetKit
 
 struct WorkBuddyFamilyCard: View {
     @Environment(\.widgetFamily) private var family
-    let snapshot: PublicWidgetSnapshot
-    let now: Date
+    let snapshot: WidgetPresentation
     var body: some View {
-        WorkBuddyCard(snapshot: snapshot, now: now, compact: family == .systemMedium)
+        WorkBuddyCard(snapshot: snapshot, compact: family == .systemMedium)
     }
 }
 
 struct WorkBuddyCard: View {
-    let snapshot: PublicWidgetSnapshot
-    let now: Date
+    let snapshot: WidgetPresentation
     var compact = false
+
     private var data: CreditDisplayData { snapshot.credits ?? CreditDisplayData() }
-    private var points: [WidgetUsageDay] { WidgetUsageDay.completeDays(data.dailyCosts, days: 7, now: now, calendar: .current) }
-    private var percent: Double? {
-        guard let remaining = data.remaining, let total = data.total, total > 0, remaining <= total else { return nil }
-        return remaining / total * 100
+    private var spokenBalance: String {
+        let quota = snapshot.creditQuota
+        let balance = DisplayFormat.spoken(DisplayFormat.compact(data.remaining))
+        let used = DisplayFormat.spoken(DisplayFormat.compact(data.used))
+        let ratio = quota.level == .unknown ? "剩余比例未知" : quota.accessibilityValue
+        return "剩余积分\(balance)，已用积分\(used)，" + (quota.level == .unknown ? ratio + "，" + quota.resetText : ratio)
     }
+
     var body: some View {
+        let quota = snapshot.creditQuota
         VStack(alignment: .leading, spacing: 12) {
-            WidgetHeader(service: .workBuddy, plan: snapshot.accountPlan, refreshedAt: snapshot.refreshedAt)
+            WidgetHeader(service: .workBuddy, snapshot: snapshot)
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("积分余额").font(.system(size: 11, weight: .semibold)).foregroundStyle(WidgetInk.secondary)
-                    Text(data.nextCycle.map { "下一周期 " + $0.formatted(.dateTime.month(.defaultDigits).day(.defaultDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) } ?? "下一周期 —")
-                        .font(.system(size: 8.5)).foregroundStyle(WidgetInk.muted).lineLimit(1)
+                    Text(quota.level == .unknown ? "积分余额" : "积分余额 · " + quota.level.label)
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(WidgetInk.secondary)
+                    Text(quota.resetShort)
+                        .font(.system(size: 10)).foregroundStyle(WidgetInk.muted).lineLimit(1)
                 }
                 Spacer(minLength: 3)
                 VStack(alignment: .trailing, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(WidgetText.compact(data.remaining)).font(.system(size: 23, weight: .semibold, design: .rounded)).monospacedDigit()
+                        Text(DisplayFormat.compact(data.remaining)).lineLimit(1).minimumScaleFactor(0.7).font(.system(size: 23, weight: .semibold, design: .rounded)).monospacedDigit()
                         Text("积分").font(.system(size: 9)).foregroundStyle(WidgetInk.muted)
                     }.foregroundStyle(WidgetInk.primary)
-                    Text("已用 " + WidgetText.compact(data.used) + " 积分")
+                    Text("已用 " + DisplayFormat.compact(data.used) + " 积分")
                         .font(.system(size: 8.5)).foregroundStyle(WidgetInk.muted).monospacedDigit()
                 }
-            }.accessibilityElement(children: .combine)
-            QuotaSegments(percent: percent, accent: WidgetService.workBuddy.accent)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("积分余额")
+            .accessibilityValue(spokenBalance)
+            QuotaSegments(quota: quota, accent: WidgetService.workBuddy.accent)
             if !compact {
                 Rectangle().fill(WidgetInk.line).frame(height: 0.5).padding(.vertical, 3)
                 HStack(alignment: .top, spacing: 16) {
-                    CreditDailyList(points: points).frame(maxWidth: .infinity)
-                    CreditModelChart(models: data.models).frame(maxWidth: .infinity)
+                    CreditDailyList(points: snapshot.points(.credits, days: 7)).frame(maxWidth: .infinity)
+                    CreditModelChart(models: data.chartModels).frame(maxWidth: .infinity)
                 }.frame(maxHeight: .infinity, alignment: .top)
             }
         }
@@ -68,15 +75,18 @@ struct CreditDailyList: View {
                     GeometryReader { geometry in
                         Capsule().fill(.white.opacity(0.035))
                             .overlay(alignment: .leading) {
-                                if let value = point.value {
+                                if let ratio = UsageStatistics.fraction(point.value, of: maximum) {
                                     Capsule().fill(WidgetService.workBuddy.accent.opacity(0.65))
-                                        .frame(width: value == 0 ? 0 : max(2, geometry.size.width * value / maximum))
+                                        .frame(width: geometry.size.width * ratio)
                                 }
                             }
                     }.frame(height: 5)
-                    Text(WidgetText.compact(point.value)).font(.system(size: 8)).foregroundStyle(WidgetInk.secondary)
+                    Text(DisplayFormat.compact(point.value)).font(.system(size: 8)).foregroundStyle(WidgetInk.secondary)
                         .monospacedDigit().lineLimit(1).frame(minWidth: 10, alignment: .trailing)
-                }.frame(height: 11).accessibilityElement(children: .combine)
+                }.frame(height: 11)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(point.date.formatted(date: .abbreviated, time: .omitted))
+                .accessibilityValue(DisplayFormat.spoken(DisplayFormat.compact(point.value)))
             }
         }
     }
@@ -85,17 +95,15 @@ struct CreditDailyList: View {
 struct CreditModelChart: View {
     let models: [WidgetModelUsage]
     private var total: Double? {
-        let values = models.compactMap(\.value)
-        guard !models.isEmpty, values.count == models.count else { return nil }
-        return values.reduce(0, +)
+        UsageStatistics.total(models.map(\.value))
     }
     private var segments: [CreditModelArc] {
         guard let total, total > 0 else { return [] }
         var cursor = 0.0
         return models.enumerated().map { index, model in
             let start = cursor
-            cursor += (model.value ?? 0) / total
-            return CreditModelArc(index: index, name: model.name, start: start, end: cursor)
+            cursor = min(1, cursor + (UsageStatistics.fraction(model.value, of: total) ?? 0))
+            return CreditModelArc(index: index, start: start, end: cursor)
         }
     }
     var body: some View {
@@ -109,24 +117,25 @@ struct CreditModelChart: View {
                         .rotationEffect(.degrees(-90))
                 }
                 VStack(spacing: 2) {
-                    Text(WidgetText.compact(total)).font(.system(size: 18, weight: .semibold, design: .rounded)).foregroundStyle(WidgetInk.primary)
+                    Text(DisplayFormat.compact(total)).lineLimit(1).minimumScaleFactor(0.65).font(.system(size: 18, weight: .semibold, design: .rounded)).foregroundStyle(WidgetInk.primary)
                     Text("近 7 天").font(.system(size: 8)).foregroundStyle(WidgetInk.muted)
                 }
             }.frame(width: 86, height: 86).frame(maxWidth: .infinity)
                 .padding(.vertical, 3)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(total == nil ? "模型用量尚未提供" : "模型用量合计 \(WidgetText.compact(total))")
+                .accessibilityLabel(total == nil ? "模型用量尚未提供" : "模型用量合计 \(DisplayFormat.compact(total))")
             if models.isEmpty {
-                Text("模型数据未启用").font(.system(size: 8.5)).foregroundStyle(WidgetInk.muted)
+                Text("暂无模型数据").font(.system(size: 8.5)).foregroundStyle(WidgetInk.muted)
                     .frame(maxWidth: .infinity)
             } else {
-                ForEach(Array(models.prefix(3).enumerated()), id: \.offset) { index, model in
+                ForEach(Array(models.enumerated()), id: \.offset) { index, model in
                     HStack(spacing: 4) {
                         Circle().fill(WidgetService.workBuddy.accent.opacity(max(0.30, 1 - Double(index) * 0.18)))
                             .frame(width: 4, height: 4).accessibilityHidden(true)
                         Text(model.name).lineLimit(1)
                         Spacer(minLength: 1)
-                        Text(WidgetText.compact(model.value)).monospacedDigit()
+                        Text(DisplayFormat.compact(model.value)).monospacedDigit()
+                            .accessibilityLabel(DisplayFormat.spoken(DisplayFormat.compact(model.value)))
                     }.font(.system(size: 7.5)).foregroundStyle(WidgetInk.secondary).accessibilityElement(children: .combine)
                 }
             }
@@ -136,7 +145,6 @@ struct CreditModelChart: View {
 
 struct CreditModelArc {
     let index: Int
-    let name: String
     let start: Double
     let end: Double
 }

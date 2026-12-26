@@ -1,11 +1,13 @@
 import Foundation
 
 public enum LocalOnlyPolicy {
-    /// Public builds must start in this state. Network requests and login-state
-    /// readers are deliberately outside the first open-source release.
+    /// The public build has no account reader or network adapter.
     public static let permitsAccountAutomation = false
 
+    /// Structural validity only. MonitorSnapshot drops the timestamp along with
+    /// all supplied text if a required field is invalid. Age is evaluated at
+    /// display time, so a valid snapshot can expire without being re-decoded.
     public static func accepts(snapshot: MonitorSnapshot) -> Bool {
-        snapshot.primaryValue.count <= 80 && snapshot.detail.count <= 160
+        snapshot.refreshedAt != nil
     }
 }

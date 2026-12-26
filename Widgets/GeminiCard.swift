@@ -1,32 +1,19 @@
 import SwiftUI
 
 struct GeminiCard: View {
-    let snapshot: PublicWidgetSnapshot
-    let now: Date
-
-    private var points: [WidgetUsageDay] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: now)
-        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return [] }
-        return WidgetUsageDay.completeDays(
-            snapshot.geminiUsageDays.filter { $0.date <= now },
-            days: 5,
-            now: tomorrow,
-            calendar: calendar
-        )
-    }
+    let snapshot: WidgetPresentation
 
     var body: some View {
         let accent = WidgetService.gemini.accent
-        let chartPoints = points
+        let chartPoints = snapshot.points(.gemini, days: 5)
 
         VStack(alignment: .leading, spacing: 9) {
-            WidgetHeader(service: .gemini, plan: snapshot.geminiAccountPlan, refreshedAt: snapshot.refreshedAt)
+            WidgetHeader(service: .gemini, snapshot: snapshot)
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 8) {
-                    CompactQuotaBlock(title: "5 小时限额", quota: snapshot.geminiFiveHour, accent: accent, usesSolidFill: true)
+                    CompactQuotaBlock(title: "5 小时剩余", quota: snapshot.geminiFiveHour, accent: accent, usesSolidFill: true)
                     Spacer(minLength: 0)
-                    CompactQuotaBlock(title: "每周限额", quota: snapshot.geminiWeekly, accent: accent, usesSolidFill: true)
+                    CompactQuotaBlock(title: "每周剩余", quota: snapshot.geminiWeekly, accent: accent, usesSolidFill: true)
                 }
                 .frame(width: 120)
 
@@ -38,7 +25,8 @@ struct GeminiCard: View {
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(WidgetInk.secondary)
                         Spacer(minLength: 0)
-                        Text("今日 " + WidgetText.compact(chartPoints.last?.value))
+                        Text("今日 " + DisplayFormat.compact(chartPoints.last?.value))
+                            .accessibilityLabel("今日 " + DisplayFormat.spoken(DisplayFormat.compact(chartPoints.last?.value)))
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(WidgetInk.muted)
                             .monospacedDigit()
@@ -51,7 +39,7 @@ struct GeminiCard: View {
             }
             .frame(maxHeight: .infinity)
         }
-        .padding(14)
+        .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { WidgetSurface(service: .gemini) }
     }

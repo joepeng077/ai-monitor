@@ -1,38 +1,56 @@
 import SwiftUI
 
 struct MacVitalsCard: View {
-    let vitals: MachineVitals
+    let sample: VitalsSample
     let now: Date
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            WidgetHeader(service: .mac, refreshedAt: now)
-            HStack(alignment: .top, spacing: 12) {
-                MacMetricColumn(title: "CPU", value: "\(vitals.logicalCoreCount)", detail: "逻辑核心", accent: .cyan)
-                Rectangle().fill(WidgetInk.line).frame(width: 0.5)
-                MacMetricColumn(title: "内存", value: vitals.memoryText, detail: "物理内存总量", accent: WidgetService.mac.accent)
-                Rectangle().fill(WidgetInk.line).frame(width: 0.5)
-                MacMetricColumn(title: "存储", value: ByteCountFormatter.string(fromByteCount: vitals.freeDiskBytes, countStyle: .file),
-                                detail: "系统盘可用", accent: .orange)
-            }.frame(maxHeight: .infinity)
-            Text("本机系统指标").font(.system(size: 8)).foregroundStyle(WidgetInk.muted)
+        let (freshness, display) = sample.presentation(at: now)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) {
+                Image(systemName: WidgetService.mac.symbol)
+                    .foregroundStyle(WidgetService.mac.accent).accessibilityHidden(true)
+                Text(WidgetService.mac.title).font(.system(size: 14, weight: .semibold))
+                Spacer(minLength: 2)
+                Text(freshness.summary)
+                    .font(.system(size: 10, weight: .medium)).monospacedDigit()
+                    .foregroundStyle(freshness.isUsable ? WidgetInk.secondary : Color.orange)
+            }
+            .accessibilityElement(children: .combine)
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
+                GridRow {
+                    column(display.cpu)
+                    column(display.memory)
+                    column(display.disk)
+                }
+                GridRow {
+                    column(display.uptime)
+                    column(display.thermal)
+                    column(display.power)
+                }
+            }
+            HStack(spacing: 6) {
+                Image(systemName: "internaldrive").foregroundStyle(WidgetService.mac.accent)
+                Text("系统盘 · " + display.diskDetail).monospacedDigit()
+            }
+            .font(.system(size: 10, weight: .medium)).foregroundStyle(WidgetInk.secondary)
+            .accessibilityHidden(true)
         }
-        .padding(15).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .foregroundStyle(WidgetInk.primary)
+        .padding(.horizontal, 15).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { WidgetSurface(service: .mac) }
     }
-}
 
-struct MacMetricColumn: View {
-    let title: String
-    let value: String
-    let detail: String
-    let accent: Color
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 10, weight: .medium)).foregroundStyle(WidgetInk.secondary)
-            Text(value).font(.system(size: 24, weight: .medium, design: .rounded))
-                .foregroundStyle(WidgetInk.primary).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-            Rectangle().fill(accent).frame(width: 20, height: 2).accessibilityHidden(true)
-            Text(detail).font(.system(size: 8)).foregroundStyle(WidgetInk.muted).lineLimit(1)
-        }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+    private func column(_ metric: VitalsMetric) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(metric.title).font(.system(size: 10, weight: .medium)).foregroundStyle(WidgetInk.secondary)
+            Text(metric.value).font(.system(size: 15, weight: .semibold, design: .rounded)).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(metric.accessibilityLabel)
     }
 }

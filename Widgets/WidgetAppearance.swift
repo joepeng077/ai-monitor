@@ -42,8 +42,8 @@ enum WidgetService {
 
 enum WidgetInk {
     static let primary = Color.white.opacity(0.94)
-    static let secondary = Color.white.opacity(0.65)
-    static let muted = Color.white.opacity(0.47)
+    static let secondary = Color.white.opacity(0.76)
+    static let muted = Color.white.opacity(0.62)
     static let line = Color.white.opacity(0.10)
 }
 
@@ -64,57 +64,50 @@ struct WidgetSurface: View {
 
 struct WidgetHeader: View {
     let service: WidgetService
-    var plan: String? = nil
-    var refreshedAt: Date? = nil
-    var resetCount: Int? = nil
+    let snapshot: WidgetPresentation
     var showsResetCount = false
+    var compact = false
+
+    private var plan: String? {
+        switch service {
+        case .gemini: snapshot.geminiAccountPlan
+        case .doubao: snapshot.doubaoAccountPlan
+        case .grok, .mac: nil
+        default: snapshot.accountPlan
+        }
+    }
+
+    private var compactLabel: String {
+        if snapshot.freshness.state == .fresh, let plan { return plan }
+        return snapshot.compactUpdate
+    }
+
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: service.symbol).font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(service.accent).frame(width: 21).accessibilityHidden(true)
-            Text(service.title).font(.system(size: 15, weight: .semibold)).fixedSize()
-            if let plan, !plan.isEmpty {
-                Text(plan).font(.system(size: 9, weight: .semibold)).lineLimit(1)
+        HStack(spacing: compact ? 4 : 6) {
+            Image(systemName: service.symbol).font(.system(size: compact ? 13 : 16, weight: .semibold))
+                .foregroundStyle(service.accent).accessibilityHidden(true)
+            Text(service.title).font(.system(size: compact ? 13 : 15, weight: .semibold)).fixedSize()
+            if !compact, let plan {
+                Text(plan).font(.system(size: 10, weight: .semibold))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(.white.opacity(0.07), in: Capsule()).foregroundStyle(WidgetInk.secondary)
                     .accessibilityLabel("套餐 \(plan)")
             }
             if showsResetCount {
-                Text(WidgetText.resetCount(resetCount)).font(.system(size: 8.5, weight: .medium))
-                    .monospacedDigit().lineLimit(1).padding(.horizontal, 5).padding(.vertical, 2)
+                Text(snapshot.resetCountText).font(.system(size: 9, weight: .medium))
+                    .monospacedDigit().padding(.horizontal, 5).padding(.vertical, 2)
                     .background(service.accent.opacity(0.13), in: Capsule()).foregroundStyle(WidgetInk.secondary)
+                    .accessibilityLabel(snapshot.availableResetCount == nil ? "可重置次数未知" : snapshot.resetCountText)
             }
-            Spacer(minLength: 3)
-            Text(refreshedAt.map { $0.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) } ?? "未启用")
-                .font(.system(size: 9, weight: .medium)).foregroundStyle(WidgetInk.muted).monospacedDigit().fixedSize()
+            Spacer(minLength: 1)
+            Text(compact ? compactLabel : snapshot.updateText)
+                .font(.system(size: compact ? 9 : 10, weight: .medium))
+                .foregroundStyle(WidgetInk.secondary).monospacedDigit()
+                .layoutPriority(1)
+                .accessibilityLabel(compact ? plan.map { "套餐 \($0)，\(snapshot.updateText)" } ?? snapshot.updateText : snapshot.updateText)
         }
-        .foregroundStyle(WidgetInk.primary).frame(height: 22)
-    }
-}
-
-enum WidgetText {
-    static func percent(_ value: Double?) -> String {
-        guard let value, value.isFinite, (0...100).contains(value) else { return "—" }
-        return "\(Int(value.rounded()))%"
-    }
-    static func reset(_ date: Date?) -> String {
-        guard let date else { return "重置时间 —" }
-        return date.formatted(.dateTime.month(.defaultDigits).day(.defaultDigits).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) + " 重置"
-    }
-    static func resetCount(_ count: Int?) -> String {
-        guard let count, count >= 0 else { return "可重置 —" }
-        return "可重置 \(count) 次"
-    }
-    static func compact(_ value: Double?) -> String {
-        guard let value, value.isFinite, value >= 0 else { return "—" }
-        if value >= 100_000_000 { return (value / 100_000_000).formatted(.number.precision(.fractionLength(0...2))) + "亿" }
-        if value >= 10_000 { return (value / 10_000).formatted(.number.precision(.fractionLength(0...1))) + "万" }
-        return value.formatted(.number.precision(.fractionLength(0...2)))
-    }
-    static func money(_ value: Double?, currency: String, permitsNegative: Bool = false) -> String {
-        guard let value, value.isFinite, permitsNegative || value >= 0 else { return "—" }
-        let symbol = currency == "CNY" ? "¥" : currency == "USD" ? "$" : currency + " "
-        if value > 0, value < 0.01 { return symbol + "<0.01" }
-        return symbol + value.formatted(.number.precision(.fractionLength(2)))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .foregroundStyle(WidgetInk.primary).frame(height: compact ? 18 : 22)
     }
 }
